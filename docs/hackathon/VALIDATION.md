@@ -1,10 +1,14 @@
-# Current release validation — v1.0.3 outcome polish
+# Hackathon submission verification, 11 December 2026
+
+173 backend tests passed, including the simulated tender lifecycle and heartbeat file-lock regressions. All 44 frontend tests, 9 settlement and opening-journal tests, and 2 Aiken checks passed. A fresh checkout installed the locked frontend dependencies, built all 22 static pages and passed TypeScript checking. Live Midnight deployment, Cardano Preprod settlement and signed-out playback of the demo video remain unverified in this run.
+
+# Historical release validation — v1.0.3 outcome polish
 
 165 backend + 40 frontend + 4 settlement + 5 opening-journal tests = **214 passing offline tests**. See [Outcome and UX audit](OUTCOME-AND-UX-AUDIT.md) for scope, limitations and live acceptance. Full production build and live Windows/WSL, browser and blockchain acceptance remain pending.
 
 ---
 
-# Current release validation — v1.0.2
+# Historical release validation — v1.0.2
 
 126 backend tests, 31 frontend regression tests, 4 settlement tests passed (161 total). Full production build, TypeScript type checking, authenticated browser testing and live integration remain pending. See [v1.0.2 release notes](V1.0.2-RELEASE.md).
 
