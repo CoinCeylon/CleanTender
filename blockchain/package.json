@@ -1,0 +1,17 @@
+{
+  "name": "blockchain",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test scripts/settlement.test.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "Apache-2.0",
+  "description": "",
+  "dependencies": {
+    "@meshsdk/core": "^1.9.1",
+    "@meshsdk/core-csl": "^1.9.1",
+    "bip39": "3.1.0"
+  }
+}

@@ -1,0 +1,9 @@
+"use client";
+import {useState,useEffect,useRef} from "react";
+import {useWallet} from "@/lib/walletContext";
+import UiIcon from "./UiIcon";
+export default function WalletButton(){const {isConnected,shortAddress,address,walletName,balanceAda,network,openModal,disconnect}=useWallet();const [open,setOpen]=useState(false);const [copy,setCopy]=useState("");const ref=useRef<HTMLDivElement>(null);
+ useEffect(()=>{const out=(e:PointerEvent)=>{if(ref.current&&!ref.current.contains(e.target as Node))setOpen(false);};const key=(e:KeyboardEvent)=>{if(e.key==="Escape")setOpen(false);};document.addEventListener("pointerdown",out);document.addEventListener("keydown",key);return()=>{document.removeEventListener("pointerdown",out);document.removeEventListener("keydown",key);};},[]);
+ if(!isConnected)return <button className="wallet-trigger" type="button" aria-label="Connect payout wallet" onClick={openModal}><UiIcon name="wallet"/><span>Connect wallet</span></button>;
+ return <div className="account-menu-wrap" ref={ref}><button className="wallet-trigger connected" type="button" onClick={()=>setOpen(v=>!v)} aria-expanded={open} aria-label="Connected wallet details"><UiIcon name="wallet"/><span>{balanceAda} ADA</span></button>{open&&<div className="account-dropdown wallet-dropdown"><div className="account-summary"><span className="dash-kicker">PAYOUT WALLET</span><b>{walletName}</b><small>{network}</small><small title={address??undefined}>{shortAddress}</small></div>{address&&<button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(address);setCopy("Address copied");}catch{setCopy("Could not copy address");}}}>Copy address <UiIcon name="receipts" size={17}/></button>}{copy&&<p role="status" className="muted">{copy}</p>}<button className="signout-action" type="button" onClick={()=>{disconnect();setOpen(false);setCopy("");}}>Disconnect wallet</button></div>}</div>;
+}

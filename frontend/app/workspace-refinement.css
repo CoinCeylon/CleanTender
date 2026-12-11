@@ -1,0 +1,9 @@
+/* Mount active panels explicitly; nested directories must not be hidden by a global rule. */
+.workspace-panels .dash-panel{display:block}
+.participation-heading,.participation-status{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.participation-status{padding:20px;border:1px solid var(--line);border-radius:20px;background:var(--glass);margin:16px 0;overflow-wrap:anywhere}
+.participation-status h3{margin:5px 0;text-transform:none}
+.participation-tabs,.participation-tags,.participation-actions,.participation-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.participation-tabs{margin:18px 0}.participation-tabs button{min-height:44px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer}.participation-tabs button.selected{background:#5148d9;color:white;border-color:#5148d9}
+.participation-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:14px}.participation-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:18px;padding:20px;min-width:0;overflow-wrap:anywhere}.participation-card h3{margin:0;font-size:1.12rem}.participation-card h3 a{color:inherit}.participation-card .participation-actions{margin-top:auto}.participation-meta{justify-content:space-between}.participation-card p{margin:0}.question-card{margin-block:12px}.nexus-metric a{color:inherit;text-decoration:none;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px}.nexus-metric a:hover{text-decoration:underline}.workspace-quick-links{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.workspace-task-list small{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:600px){.participation-grid{grid-template-columns:1fr}.participation-card{padding:15px}.participation-actions .btn{width:100%;justify-content:center}}

@@ -1,0 +1,3 @@
+import Link from 'next/link';
+import InfoPage from './components/InfoPage';
+export default function NotFound(){return <InfoPage eyebrow="PAGE NOT FOUND / 404" title="This page is not available." intro="The link may be out of date or the address may be incorrect. Choose a safe place to continue." primary={{href:'/',label:'Back to homepage'}} secondary={{href:'/help',label:'Help centre'}}><section className="info-grid"><Link href="/tenders" className="info-card info-link-card"><h2>Find tenders</h2><p>Browse the published directory.</p></Link><Link href="/guide" className="info-card info-link-card"><h2>User guides</h2><p>Find the next step for your role.</p></Link></section></InfoPage>}

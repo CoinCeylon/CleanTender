@@ -1,0 +1,136 @@
+/* CleanTender PRISM — final visual layer. Existing role logic and status colors remain authoritative. */
+:root {
+  --ct-prism-aqua:#24ead1; --ct-prism-violet:#aa8aff; --ct-prism-blue:#58b8ff;
+  --ct-prism-focus:#126e96; --ct-prism-primary:#2546b8;
+  --ct-prism-primary-end:#5936b5; --ct-prism-cta-text:#fff;
+  --ct-prism-border:#d6e2ed; --ct-prism-hover:#a2b8d3;
+  --ct-prism-depth:0 14px 42px #203a6410; --ct-prism-accent:#2950ae;
+  --ct-prism-ease:cubic-bezier(.22,1,.36,1);
+}
+:root[data-theme="dark"] {
+  --canvas:#0b101b; --surface:#121b2b; --surface-alt:#1a263a;
+  --ink:#f0f5ff; --muted:#b4c3d7; --line:#344258; --glass:#101a29ed;
+  --accent:#a5ddff; --action:#a5ddff;
+  --ct-prism-focus:#76e8f6; --ct-prism-primary:#74f1d8;
+  --ct-prism-primary-end:#a8b2ff; --ct-prism-cta-text:#0a2230;
+  --ct-prism-border:#34465f; --ct-prism-hover:#69c5ce;
+  --ct-prism-depth:0 16px 42px #0004; --ct-prism-accent:#91e4f1;
+}
+/* Approved royal crest: transparent raster artwork, also embedded in the favicon. */
+.product-nav .logo-mark,.product-footer .logo-mark {
+  background:transparent url('/brand/cleantender-crest.png') center/contain no-repeat;
+  box-shadow:none; filter:drop-shadow(0 2px 3px #7a53182c); border-radius:0; border:0;
+}
+.product-nav .logo-mark::before,.product-nav .logo-mark::after,
+.product-footer .logo-mark::before,.product-footer .logo-mark::after {content:none;}
+.product-footer .logo-mark {width:48px;height:48px;}
+/* Keep the crest readable without increasing the mobile header footprint substantially. */
+@media(max-width:420px){.product-nav .logo-mark{width:29px;height:29px;}}
+.product-nav { border-color:var(--ct-prism-border); box-shadow:0 12px 34px #15294414; }
+.product-nav .brand-wordmark {letter-spacing:-.055em;}
+.product-nav-links>a.selected,.product-nav-links>a[aria-current="page"] {color:var(--ct-prism-accent);}
+.product-nav .nav-active-marker {background:color-mix(in srgb,var(--ct-prism-accent) 13%,var(--surface))!important;border-color:color-mix(in srgb,var(--ct-prism-accent) 28%,var(--line))!important;}
+.ct-skip-link {position:fixed;top:8px;left:12px;z-index:9999;transform:translateY(-150%);padding:14px 20px;border-radius:12px;background:var(--surface);color:var(--ink);font-weight:750;}
+.ct-skip-link:focus {transform:none;}
+:where(a,button,input,select,textarea,[tabindex]):focus-visible {outline:3px solid var(--ct-prism-focus);outline-offset:3px;}
+:where(main)[tabindex="-1"]:focus {outline:none;}
+/* Public hero and restrained scroll storytelling. */
+.ct-home .ed-hero {background:#080f20; border:1px solid #314860;box-shadow:0 26px 70px #10264224;}
+.ct-home .ed-hero-overlay {background:linear-gradient(90deg,#080f20fa 0%,#091224ef 29%,#0d1930d6 46%,#10213c42 71%,transparent 100%),linear-gradient(0deg,#080f20ab,transparent 34%);}
+.ct-home .ed-hero h1 {letter-spacing:-.079em;}
+.ct-home .ed-hero h1 em {color:#8ef5e7;background:linear-gradient(95deg,#81f9d5 0%,#79d9ff 52%,#c2a9ff 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.ct-home .ed-hero-copy p {color:#d3e1f2;}
+.ct-home .ed-label-light {color:#a4f7e7;}
+.ct-home .ed-glass-note {border:1px solid #b1f2f230; background:#0f2038bb;}
+.ct-reading-progress {position:fixed;top:0;left:0;right:0;z-index:90;height:3px;transform-origin:0 50%;pointer-events:none;background:linear-gradient(90deg,#22dbc6,#59aefa,#b38aff);}
+/* Scroll-tied, never a JS hiding gate. Unsupported browsers get the static content. */
+@supports (animation-timeline: view()) {
+ @media (prefers-reduced-motion:no-preference) {
+  .ct-scroll-reveal,.ct-scroll-chapter .ed-section-head,.ct-scroll-chapter.ed-network>div,.ct-scroll-chapter.ed-help {
+   animation:ct-rise-in linear both; animation-timeline:view(); animation-range:entry 0% entry 90%;
+  }
+  @keyframes ct-rise-in {from{opacity:.76;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+ }
+}
+.ct-home .ed-role-band {margin-top:clamp(16px,3vw,32px);}
+.ed-role,.ed-feature,.ed-market-card,.ct-team-card {border:1px solid var(--ct-prism-border);box-shadow:var(--ct-prism-depth);}
+.ed-role,.ed-market-card,.ed-feature {transition:border-color .2s,box-shadow .2s,transform .2s var(--ct-prism-ease);}
+.ed-role:hover,.ed-market-card:hover,.ed-feature:hover {border-color:var(--ct-prism-hover);box-shadow:0 16px 40px color-mix(in srgb,var(--ct-prism-accent) 12%,transparent);}
+.ed-feature-art {background:radial-gradient(ellipse at 50% 65%,#b8a5ff,#e7e9ff 52%,#eef5ff);color:#47339d;}
+.ed-feature-aqua .ed-feature-art {background:radial-gradient(ellipse at 50% 65%,#8bebd8,#d1f8f1 50%,#ecfcfb);color:#126a63;}
+.ed-feature-blue .ed-feature-art {background:radial-gradient(ellipse at 50% 65%,#99c5ff,#dceaff 52%,#edf6ff);color:#214c9b;}
+html[data-theme="dark"] .ed-feature-art {background:radial-gradient(ellipse at 50% 65%,#45357a,#20274b 52%,#152037);color:#c7baff;}
+html[data-theme="dark"] .ed-feature-aqua .ed-feature-art {background:radial-gradient(ellipse at 50% 65%,#18584f,#183a42 52%,#142736);color:#8df8dc;}
+html[data-theme="dark"] .ed-feature-blue .ed-feature-art {background:radial-gradient(ellipse at 50% 65%,#244d7b,#1b345a 52%,#16243b);color:#a6d9ff;}
+.ed-stage-card {background:#101a2c;border:1px solid #405778;}
+.ed-stage-card::before {background:radial-gradient(ellipse at 82% 15%,#2b617c,transparent 54%),radial-gradient(ellipse at 10% 90%,#463c8a,transparent 60%);}
+.ed-stage-progress .filled {background:linear-gradient(90deg,#3fe3cb,#9c9dff);}
+.ed-stage-list button.selected {border-color:var(--ct-prism-hover);}
+/* CTA hierarchy: bright, readable, intentional. State-specific outcome/status elements are untouched. */
+.ct-home .ed-hero .ed-primary,.footer-cta {background:linear-gradient(110deg,#78f4d6,#92d5ff 62%,#c0a8ff);color:#10263a;border:1px solid #adffe6;box-shadow:0 7px 26px #28e4c52d;}
+.ct-home .ed-hero .ed-primary span {background:#112b40;color:#e8ffff;}
+.ed-primary,.btn:not(.btn-plain):not(.danger):not(.destructive),.market-action {background:linear-gradient(112deg,var(--ct-prism-primary),var(--ct-prism-primary-end));color:var(--ct-prism-cta-text);border:1px solid transparent;box-shadow:0 6px 18px color-mix(in srgb,var(--ct-prism-primary) 19%,transparent);font-weight:740;}
+html[data-theme="dark"] .btn:not(.btn-plain):not(.danger):not(.destructive),html[data-theme="dark"] .market-action {background:linear-gradient(112deg,var(--ct-prism-primary),var(--ct-prism-primary-end));color:var(--ct-prism-cta-text);border-color:transparent;}
+.ed-primary span {background:#ffffff22;color:inherit;}
+.ed-secondary {border-color:#a3c9e86b;}
+.dash-secondary,.dash-link {background:var(--surface);color:var(--ct-prism-accent);border:1px solid var(--ct-prism-border);box-shadow:none;}
+html[data-theme="dark"] .dash-secondary,html[data-theme="dark"] .dash-link {background:var(--surface-alt);color:var(--ct-prism-accent);border-color:var(--line);}
+@media (hover:hover) {
+ .btn:not(:disabled):not([aria-disabled="true"]):hover,.market-action:not(:disabled):hover,.ed-primary:hover,.footer-cta:hover {filter:brightness(1.075);box-shadow:0 10px 26px color-mix(in srgb,var(--ct-prism-primary) 29%,transparent);transform:translateY(-1px);}
+ .dash-secondary:not(:disabled):hover,.dash-link:hover {border-color:var(--ct-prism-hover);}
+}
+button:disabled,[role="button"][aria-disabled="true"],a[aria-disabled="true"] {opacity:.56;cursor:not-allowed;box-shadow:none;transform:none;}
+/* Application surfaces: visual continuity without disturbing transactional behavior. */
+.page-head h1,.dash-banner h1,.sidebar-name {letter-spacing:-.045em;}
+.dash-panel,.market-card,.info-card,.auth-card,.contract-card,.contract-row,.page .panel,.page .card,.participation-card {border-color:var(--ct-prism-border);box-shadow:var(--ct-prism-depth);min-width:0;}
+.dash-stat {border-color:var(--ct-prism-border);background:var(--surface);}
+.dash-stat strong {font-variant-numeric:tabular-nums;}
+.dash-banner,.info-hero,.auth-page .auth-side {background:radial-gradient(ellipse at 100% 5%,#2d597e,transparent 58%),radial-gradient(ellipse at 2% 100%,#35306f,transparent 64%),#121d31;}
+.workspace-sidebar {border-color:var(--ct-prism-border);}
+.workspace-menu .selected,.detail-tabs button.selected {border-color:var(--ct-prism-hover);}
+.dash-table-wrap {border-color:var(--ct-prism-border);scrollbar-color:var(--ct-prism-hover) var(--surface-alt);}
+.dash-table td {overflow-wrap:anywhere;}
+.field input:not([type="checkbox"]):not([type="radio"]),.field select,.field textarea {max-width:100%;min-width:0;}
+.field:focus-within>span,.field:focus-within>label {color:var(--ct-prism-accent);}
+.auth-page .auth-card .btn {min-height:50px;}
+.page-head-row>div:last-child {min-width:0;flex-wrap:wrap;}
+.product-footer .footer-brand .logo {color:inherit;}
+/* Team profile: no API credentials, no invented biography, no external scripts. */
+.ct-team-grid {display:grid;gap:16px;min-width:0;}
+.ct-team-card {display:grid;grid-template-columns:80px minmax(0,1fr);gap:18px;align-items:start;background:var(--surface);padding:clamp(18px,3vw,28px);border-radius:24px;}
+.ct-team-avatar {width:80px;height:80px;position:relative;border-radius:23px;overflow:hidden;background:linear-gradient(150deg,#173b59,#5145a4);display:grid;place-items:center;font-size:1.35rem;font-weight:800;color:#fff;}
+.ct-team-avatar img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.ct-team-handle {font-size:.83rem;font-weight:650;color:var(--ct-prism-accent);overflow-wrap:anywhere;}
+.ct-team-card h3 {font-size:clamp(1.15rem,2vw,1.5rem);line-height:1.2;letter-spacing:-.035em;margin:6px 0;overflow-wrap:anywhere;}
+.ct-team-card p {margin:6px 0 15px;font-size:.93rem;}
+.ct-github-link {display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;}
+@media(max-width:600px) {
+ .ct-home .ed-hero-overlay {background:linear-gradient(90deg,#081222ed 0%,#081222d9 62%,#0c1b32a6),linear-gradient(0deg,#081222e8,transparent 60%);}
+ .ct-home .ed-hero h1 {font-size:clamp(2.55rem,10.5vw,4.2rem);}
+ .ct-home .ed-actions>a {max-width:100%;}
+ .ct-team-card {grid-template-columns:64px minmax(0,1fr);gap:12px;border-radius:18px;}
+ .ct-team-avatar {width:64px;height:64px;border-radius:18px;}
+ .product-nav .product-nav-actions {min-width:0;}
+ .dash-table-wrap {overscroll-behavior-inline:contain;}
+}
+@media(max-width:420px) {
+ .product-nav .nav-actions .nav-signin {display:none;} /* Still available in the mobile menu. */
+ .product-nav .appearance-control {padding-inline:4px;min-width:0;}
+ .product-nav .appearance-control select {max-width:57px;}
+ .product-nav .logo {gap:5px;}
+ .product-nav .brand-wordmark {white-space:nowrap;}
+ .product-nav .wallet-trigger.connected {width:36px;max-width:36px;}
+}
+@media(prefers-reduced-motion:reduce) {
+ .ct-reading-progress {display:none;}
+ .ct-scroll-reveal,.ct-scroll-chapter,.ct-scroll-chapter * {animation:none!important;}
+ .ed-feature,.ed-role,.ed-market-card,.ed-primary,.btn,.market-action,.footer-cta {transition:none!important;transform:none!important;}
+}
+@media(forced-colors:active) {
+ .ct-home .ed-hero h1 em {background:none;-webkit-text-fill-color:currentColor;}
+ .ed-primary,.btn,.market-action,.dash-secondary,.footer-cta {border:1px solid ButtonText;}
+}
+/* Higher-specificity legacy help CTA used white-on-light in dark appearance. */
+.ed-help .ed-primary {background:linear-gradient(112deg,var(--ct-prism-primary),var(--ct-prism-primary-end));color:var(--ct-prism-cta-text);}
+.ed-help .ed-primary span {color:inherit;}
+@media(prefers-reduced-motion:reduce){.ct-scroll-chapter .ed-stage-progress *{transition:none!important;}}

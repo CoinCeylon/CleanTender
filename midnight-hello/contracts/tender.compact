@@ -1,0 +1,86 @@
+pragma language_version 0.28;
+
+import CompactStandardLibrary;
+
+// CleanTender sealed-bid contract, v2: bids are sealed in the vendor's BROWSER.
+//
+// placeBid stores only an anonymous key and a commitment, both computed in the browser:
+//   bidder     = SHA-256(secret)
+//   commitment = SHA-256(le8(tenderId) || secret || le8(amount) || payoutKey)
+// (le8 = 8-byte little-endian; this is exactly Compact's persistentHash of the values below,
+//  checked against @midnight-ntwrk/compact-runtime.)
+// Nobody - not the platform submitting the transactions - can learn the amount before the reveal.
+// revealBid opens the bid; Midnight recomputes both hashes and rejects any mismatch. The payout key
+// is inside the commitment, so a reveal cannot be copied to redirect the payment.
+
+// Public tender rules, fixed at deployment
+export sealed ledger maxBudget: Uint<64>;
+export sealed ledger minBid: Uint<64>;
+export sealed ledger biddingEnd: Uint<64>;   // Unix seconds
+export sealed ledger revealEnd: Uint<64>;    // Unix seconds
+export sealed ledger tenderId: Uint<64>;     // CleanTender tender number; binds bids to this tender
+
+// Public state that changes
+export ledger bidCommitments: Map<Bytes<32>, Bytes<32>>;
+export ledger revealedBids: Map<Bytes<32>, Uint<64>>;
+export ledger hasWinner: Boolean;
+export ledger lowestBid: Uint<64>;
+export ledger winnerKey: Bytes<32>;
+export ledger winnerPayout: Bytes<28>;   // Cardano key hash of the current lowest bidder
+
+// What a commitment opens to
+struct BidOpening {
+  tender: Uint<64>,
+  secret: Bytes<32>,
+  amount: Uint<64>,
+  payout: Bytes<28>
+}
+
+constructor(budget: Uint<64>, bidDeadline: Uint<64>, revealDeadline: Uint<64>, id: Uint<64>, minimum: Uint<64>) {
+  assert(bidDeadline < revealDeadline, "Reveal must end after bidding");
+  assert(minimum > 0 && minimum <= budget, "Invalid minimum bid");
+  minBid = disclose(minimum);
+  maxBudget = disclose(budget);
+  biddingEnd = disclose(bidDeadline);
+  revealEnd = disclose(revealDeadline);
+  tenderId = disclose(id);
+}
+
+export circuit placeBid(bidder: Bytes<32>, commitment: Bytes<32>): [] {
+  assert(blockTimeLt(biddingEnd), "Bidding has closed");
+  const key = disclose(bidder);
+  assert(!bidCommitments.member(key), "This bidder already placed a bid");
+  bidCommitments.insert(key, disclose(commitment));
+}
+
+export circuit revealBid(secret: Bytes<32>, amount: Uint<64>, payoutKey: Bytes<28>): [] {
+  assert(blockTimeGte(biddingEnd), "Bidding is still open");
+  assert(blockTimeLt(revealEnd), "Reveal period has ended");
+
+  // Revealing makes these public on purpose
+  const s = disclose(secret);
+  const revealed = disclose(amount);
+  const payout = disclose(payoutKey);
+
+  assert(revealed >= minBid, "Bid is below the minimum");
+  assert(revealed <= maxBudget, "Bid is above the budget");
+
+  const bidder = persistentHash<Vector<1, Bytes<32>>>([s]);
+  assert(bidCommitments.member(bidder), "This bidder has not placed a bid");
+  assert(!revealedBids.member(bidder), "Bid already revealed");
+  assert(
+    bidCommitments.lookup(bidder) ==
+      persistentHash<BidOpening>(BidOpening { tender: tenderId, secret: s, amount: revealed, payout: payout }),
+    "The revealed bid does not match the sealed commitment"
+  );
+
+  revealedBids.insert(bidder, revealed);
+
+  // Keep track of the lowest valid bid
+  if (!hasWinner || revealed < lowestBid) {
+    lowestBid = revealed;
+    winnerKey = bidder;
+    winnerPayout = payout;
+    hasWinner = true;
+  }
+}

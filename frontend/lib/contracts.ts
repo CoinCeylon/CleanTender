@@ -1,0 +1,12 @@
+import {API_URL,request} from './api';
+export type Party={name:string;organization:string|null;email:string};
+export type Contract={id:number;title:string;status:string;budget_lovelace:number;winning_bid:number|null;paid:number;remaining:number;supplier:Party|null;buyer:Party|null;payout_key:string|null;award_tx:string|null};
+export type Delivery={attachments:{id:number;filename:string;sha256:string;size_bytes:number}[];id:number;summary:string;filename:string|null;sha256:string|null;status:string;feedback:string|null;submitted_at:string};
+export type Issue={id:number;tender_id:number;reason:string;status:string;resolution:string|null;created_at:string;formal_dispute?:boolean;reporter_id?:number;resolved_at?:string|null;resolved_by?:number|null};
+export type ContractDetail=Contract&{payment_held?:boolean;supplier_profile:Record<string,string>;buyer_profile:Record<string,string>;can_submit:boolean;can_review:boolean;can_audit:boolean;escrow_version:number;milestones:{position:number;status:string;amount_lovelace:number;audit_approved:boolean;due_at:string|null;approved_at:string|null;released_at:string|null;release_tx:string|null;review_note:string|null;deliveries:Delivery[]}[];issues:Issue[]};
+export type Outcome={tender_id:number;title:string;state:string;bidding_end:string;reveal_end:string};
+export const money=(n:number|null)=>n==null?'Not recorded':`${(n/1e6).toLocaleString(undefined,{maximumFractionDigits:6})} ADA`;
+export const listContracts=()=>request<Contract[]>('/contracts');
+export const listOutcomes=()=>request<Outcome[]>('/my/bid-outcomes');
+export async function fileRequest(path:string,body?:FormData){const token=sessionStorage.getItem('cleantender_token');const res=await fetch(`${API_URL}${path}`,{method:body?'POST':'GET',body,headers:token?{Authorization:`Bearer ${token}`}:{},cache:'no-store',signal:AbortSignal.timeout(30000)});if(!res.ok){if(res.status===401&&token&&sessionStorage.getItem('cleantender_token')===token){for(const key of ['cleantender_token','cleantender_user','cleantender_wallet'])sessionStorage.removeItem(key);window.location.replace('/login')}let message='Request failed';try{const data=await res.json();message=data.error?.message||data.detail||message}catch{}throw new Error(typeof message==='string'?message:'Check request fields and try again.')}return res;}
+export function saveFile(blob:Blob,name:string){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}

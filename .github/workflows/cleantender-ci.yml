@@ -1,0 +1,83 @@
+name: CleanTender verification
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python ../tests/run-offline.py
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --include=dev
+      - run: node --test tests/*.test.cjs
+      - run: npm run build
+      - run: npx tsc --noEmit
+  blockchain:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: blockchain
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: bash -n ../install-ubuntu.sh
+  postgres-migration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ct_ci
+          POSTGRES_PASSWORD: ci_only_password
+          POSTGRES_DB: cleantender_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      CT_PROFILE: test
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Prepare disposable CI profile
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import secrets
+          s=Path('.env.test.example').read_text()
+          s=s.replace('user:password@localhost','ct_ci:ci_only_password@localhost')
+          s=s.replace('change-me-with-a-unique-random-secret',secrets.token_urlsafe(48)).replace('change-me-with-another-unique-random-secret',secrets.token_urlsafe(48))
+          Path('.env.test').write_text(s)
+          PY
+      - run: python apply_migrations.py
+      - run: python apply_migrations.py

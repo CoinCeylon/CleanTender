@@ -1,0 +1,69 @@
+pragma language_version 0.28;
+
+import CompactStandardLibrary;
+
+// Public tender rules, fixed at deployment
+export sealed ledger maxBudget: Uint<64>;
+export sealed ledger biddingEnd: Uint<64>;   // Unix seconds
+export sealed ledger revealEnd: Uint<64>;    // Unix seconds
+
+// Public state that changes
+export ledger bidCommitments: Map<Bytes<32>, Bytes<32>>;
+export ledger revealedBids: Map<Bytes<32>, Uint<64>>;
+export ledger hasWinner: Boolean;
+export ledger lowestBid: Uint<64>;
+export ledger winnerKey: Bytes<32>;
+export ledger winnerPayout: Bytes<28>;   // Cardano key hash of the current lowest bidder
+
+// Private input: the vendor's secret, kept on their own device
+witness localSecretKey(): Bytes<32>;
+
+constructor(budget: Uint<64>, bidDeadline: Uint<64>, revealDeadline: Uint<64>) {
+  assert(bidDeadline < revealDeadline, "Reveal must end after bidding");
+  maxBudget = disclose(budget);
+  biddingEnd = disclose(bidDeadline);
+  revealEnd = disclose(revealDeadline);
+}
+
+circuit derive(purpose: Bytes<32>, secretKey: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<3, Bytes<32>>>([purpose, kernel.self().bytes, secretKey]);
+}
+
+export circuit placeBid(amount: Uint<64>): [] {
+  assert(blockTimeLt(biddingEnd), "Bidding has closed");
+  assert(amount > 0, "Bid must be positive");
+  assert(amount <= maxBudget, "Bid is above the budget");
+
+  const secretKey = localSecretKey();
+  const bidder = disclose(derive(pad(32, "tender:key:"), secretKey));
+  assert(!bidCommitments.member(bidder), "This bidder already placed a bid");
+
+  const salt = derive(pad(32, "tender:salt:"), secretKey);
+  bidCommitments.insert(bidder, persistentCommit<Uint<64>>(amount, salt));
+}
+
+export circuit revealBid(amount: Uint<64>, payoutKey: Bytes<28>): [] {
+  assert(blockTimeGte(biddingEnd), "Bidding is still open");
+  assert(blockTimeLt(revealEnd), "Reveal period has ended");
+
+  const secretKey = localSecretKey();
+  const bidder = disclose(derive(pad(32, "tender:key:"), secretKey));
+  const salt = derive(pad(32, "tender:salt:"), secretKey);
+
+  assert(bidCommitments.member(bidder), "This bidder has not placed a bid");
+  assert(!revealedBids.member(bidder), "Bid already revealed");
+  assert(bidCommitments.lookup(bidder) == persistentCommit<Uint<64>>(amount, salt),
+    "Amount does not match the committed bid");
+
+  // The vendor chooses to publish the amount, so disclose it once and reuse it
+  const revealed = disclose(amount);
+  revealedBids.insert(bidder, revealed);
+
+  // Keep track of the lowest valid bid
+  if (!hasWinner || revealed < lowestBid) {
+    lowestBid = revealed;
+    winnerKey = bidder;
+    winnerPayout = disclose(payoutKey);
+    hasWinner = true;
+  }
+}
